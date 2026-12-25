@@ -41,6 +41,20 @@
   #emojis { display: flex; gap: 4px; padding: 0 12px; overflow-x: auto; }
   #emojis button { background: none; padding: 2px 6px; font-size: 1.2rem; }
   form.send { display: flex; gap: 8px; padding: 12px; }
+  form.send { align-items: center; }
+  form.send input { border-radius: 24px; }
+  #btn, #emojibtn { flex: none; width: 46px; height: 46px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+  #btn { background: linear-gradient(135deg, #8b6cff, #5b8cff); }
+  #emojibtn { background: transparent; font-size: 1.5rem; }
+  header { background: linear-gradient(135deg, #6d4aff, #4b7bec); color: #fff; border: 0; }
+  header .mini, body.light header .mini { background: #ffffff2b; color: #fff; }
+  .msg { border-radius: 18px 18px 18px 4px; }
+  .msg.me { border-radius: 18px 18px 4px 18px; background: linear-gradient(135deg, #6d4aff, #4b6fd8); color: #fff; }
+  body.light .msg.me { background: #ddd4ff; color: #161a2c; }
+  .msg.me > b { display: none; }
+  .msg.me .quote { border-color: #fff; }
+  header small, .msg.me small { color: #e4e0ff; }
+  body.light .msg.me small { color: #555b75; }
 </style>
 </head>
 <body>
@@ -58,10 +72,11 @@
     <div id="messages"></div>
     <div id="typing"></div>
     <div id="replybar" class="hidden"><span></span><button type="button" class="mini" title="Reply bad daw">✕</button></div>
-    <div id="emojis"></div>
+    <div id="emojis" class="hidden"></div>
     <form class="send">
-      <input id="text" maxlength="500" placeholder="Message likho..." autocomplete="off">
-      <button id="btn">Pathao</button>
+      <button type="button" id="emojibtn" title="Emoji">😊</button>
+      <input id="text" maxlength="500" placeholder="Type a message" autocomplete="off">
+      <button id="btn" aria-label="Send" title="Send"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 20.5 22 12 3 3.5v6.6L15 12 3 13.9z"/></svg></button>
     </form>
   </main>
 
@@ -119,6 +134,7 @@
     });
   }
 
+  $("emojibtn").onclick = () => $("emojis").classList.toggle("hidden");
   $("leave").onclick = () => location.reload();
   $("theme").onclick = () => document.body.classList.toggle("light");
   $("replybar").lastElementChild.onclick = () => setReply(null);
