@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { io } from "socket.io-client";
-import { API_URL, formatTime } from "@chatbox/shared";
+import { API_URL, connect, formatTime } from "@chatbox/shared";
 
 const readToken = () => {
   try { return sessionStorage.getItem("token"); } catch { return null; }
@@ -34,14 +33,13 @@ export default function App() {
 
   useEffect(() => {
     if (!token) return;
-    const s = io(`${API_URL}/admin`, { auth: { token } });
+    const s = connect(`${API_URL}/ws/admin`, { token });
     socket.current = s;
     s.on("state", setState);
     s.on("connect_error", (e) =>
       e.message === "unauthorized" ? logout("Abar login koro") : setError("Server e connect hocche na...")
     );
-    s.on("disconnect", (reason) => reason === "io server disconnect" && logout("Session shesh, abar login koro"));
-    return () => s.disconnect();
+        return () => s.disconnect();
   }, [token]);
 
   async function login(e) {

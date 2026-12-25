@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { io } from "socket.io-client";
-import { API_URL, formatTime } from "@chatbox/shared";
+import { API_URL, connect, formatTime } from "@chatbox/shared";
 
 const EMOJIS = ["😀", "😂", "😍", "😢", "😡", "👍", "❤️", "🔥"];
 
@@ -73,9 +72,10 @@ export default function App() {
     e.preventDefault();
     setError("");
     socketRef.current?.disconnect();
-    const socket = io(API_URL);
+    const socket = connect(`${API_URL}/ws`);
     socketRef.current = socket;
     let name = nick;
+    setError("");
 
     const ban = () => {
       socket.disconnect();
@@ -91,16 +91,17 @@ export default function App() {
         const previous = roomRef.current;
         enterRoom(res.room, res.history);
         setOnline(true);
+        setError("");
         // reconnect hole ager room e ferot
         if (previous && previous !== res.room && res.rooms.includes(previous))
           socket.emit("room", previous, (r) => enterRoom(r.room, r.history));
       });
     });
-    socket.on("connect_error", (err) => (err.message === "banned" ? ban() : setError("Server e connect hocche na...")));
+    socket.on("connect_error", (err) => (err.message === "banned" ? ban() : setError("Server e connect hocche na, abar chesta kora hocche...")));
     socket.on("disconnect", (reason) => {
       setOnline(false);
       // admin kick korle login screen e ferot
-      if (reason === "io server disconnect") {
+      if (reason === "kicked") {
         setMe(null);
         setError("Tomake chat theke ber kore deya hoyeche.");
       }

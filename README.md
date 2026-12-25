@@ -1,21 +1,22 @@
 # Chatbox frontend (monorepo)
 
-- `apps/client` : chat app (http://localhost:5173)
-- `apps/admin` : admin panel (http://localhost:5174)
-- `packages/shared` : duitar common code ar CSS
+- `apps/client` : chat website (local: http://localhost:5173)
+- `apps/admin` : admin panel (local: http://localhost:5174)
+- `packages/shared` : common code, CSS, WebSocket wrapper
 
-## Chalanor niyom
-Age `chatbox-backend` chalu koro, tarpor:
+## Local
+Age backend chalu koro (http://localhost:8787), tarpor:
 
     npm install
     npm run dev
 
-Node.js 20 ba tar upore lagbe. Commands sob ei root folder theke chalao.
+## Cloudflare e deploy
+1. Backend age deploy koro (tar README dekho) ar link ta copy koro.
+2. `apps/client` ar `apps/admin` duitatei `.env.example` copy kore `.env.production` banao, backend er link boshao (sheshe `/` chara).
+3. Root folder theke:
 
-## Deploy
-Client ar admin alada static site. Duitatei environment variable `VITE_API_URL` e backend er link daw.
+       npx wrangler login
+       npm run deploy:client
+       npm run deploy:admin
 
-- Build: `npm install && npm run build`
-- Output: `apps/client/dist` ar `apps/admin/dist`
-
-Tarpor backend er `ORIGINS` e duita site er link boshao (sheshe `/` chara).
+4. Je duita link pabe seta backend er `wrangler.jsonc` er `ORIGINS` e boshiye backend abar deploy koro.
