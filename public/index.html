@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>Gopon Adda - Anonymous Chat</title>
+<title>Chatbox - Anonymous Chat</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: system-ui, sans-serif; background: #0f1220; color: #eef0f8; height: 100dvh; display: flex; justify-content: center; align-items: center; }
@@ -23,12 +23,29 @@
   .msg small { display: block; text-align: right; font-size: .7rem; }
   .system { align-self: center; color: #969cb8; font-size: .8rem; }
   #typing { height: 20px; padding: 0 18px; font-size: .8rem; color: #969cb8; }
+  body.light { background: #e9ebf5; color: #161a2c; }
+  body.light #login, body.light #chat { background: #fff; }
+  body.light input, body.light .msg, body.light .mini { background: #eef0f8; color: #161a2c; }
+  body.light .msg.me { background: #ddd4ff; }
+  body.light header, body.light nav { border-color: #dfe2ef; }
+  header { align-items: center; }
+  .mini { padding: 4px 10px; font-size: .8rem; background: #252a42; color: inherit; border-radius: 8px; }
+  nav { display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto; border-bottom: 1px solid #2c3150; }
+  nav button { white-space: nowrap; }
+  nav button.on { background: #7c5cff; color: #fff; }
+  .quote { display: block; border-left: 3px solid #7c5cff; padding-left: 8px; margin: 3px 0; font-size: .8rem; opacity: .7; }
+  .actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; }
+  .actions button { background: none; padding: 0 4px; font-size: .75rem; color: inherit; opacity: .6; font-weight: 400; }
+  #replybar { display: flex; justify-content: space-between; gap: 8px; padding: 6px 14px; font-size: .8rem; }
+  #replybar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #emojis { display: flex; gap: 4px; padding: 0 12px; overflow-x: auto; }
+  #emojis button { background: none; padding: 2px 6px; font-size: 1.2rem; }
   form.send { display: flex; gap: 8px; padding: 12px; }
 </style>
 </head>
 <body>
   <form id="login">
-    <h1>🎭 Gopon Adda</h1>
+    <h1>💬 Chatbox</h1>
     <p>Naam, email, password kichu lagbe na. Anonymous vabe adda daw.</p>
     <input id="nick" maxlength="20" placeholder="Nickname (optional)" autocomplete="off">
     <button>Chat e dhuko</button>
@@ -36,9 +53,12 @@
   </form>
 
   <main id="chat" class="hidden">
-    <header><span id="me"></span><small id="count"></small></header>
+    <header><b>💬 Chatbox</b><span><small id="me"></small> <button type="button" class="mini" id="theme" title="Light / Dark">🌓</button> <button type="button" class="mini" id="leave">Ber how</button></span></header>
+    <nav id="rooms"></nav>
     <div id="messages"></div>
     <div id="typing"></div>
+    <div id="replybar" class="hidden"><span></span><button type="button" class="mini" title="Reply bad daw">✕</button></div>
+    <div id="emojis"></div>
     <form class="send">
       <input id="text" maxlength="500" placeholder="Message likho..." autocomplete="off">
       <button id="btn">Pathao</button>
@@ -49,7 +69,7 @@
 <script>
   const socket = io();
   const $ = (id) => document.getElementById(id);
-  let nick = null, typingTimer, lastTyping = 0, lastSent = 0;
+  let nick = null, typingTimer, lastTyping = 0, lastSent = 0, room = "Adda", replyTo = null, roomList = [], roomCounts = {};
 
   function el(tag, text, cls) {
     const e = document.createElement(tag);
@@ -63,15 +83,50 @@
     while (box.children.length > 200) box.firstChild.remove();
     box.scrollTop = box.scrollHeight;
   }
+  function drawRooms() {
+    $("rooms").replaceChildren(...roomList.map((r) => {
+      const btn = el("button", r + " (" + (roomCounts[r] || 0) + ")", "mini" + (r === room ? " on" : ""));
+      btn.onclick = () => switchRoom(r);
+      return btn;
+    }));
+  }
+  function clearRoom() {
+    $("messages").replaceChildren();
+    $("typing").textContent = "";
+    setReply(null);
+  }
+  function switchRoom(r) {
+    socket.emit("room", r, (joined) => { room = joined; clearRoom(); drawRooms(); add(el("div", "Tumi " + room + " room e", "system")); });
+  }
+  function setReply(m) {
+    replyTo = m && { name: m.name, text: m.text };
+    $("replybar").classList.toggle("hidden", !m);
+    $("replybar").firstElementChild.textContent = m ? "↩ " + m.name + ": " + m.text : "";
+  }
   function join() {
-    socket.emit("join", nick, (user) => {
+    socket.emit("join", nick, (user, rooms) => {
       nick = user.name;
-      $("me").textContent = "Tumi: " + user.name;
+      roomList = rooms;
+      const wanted = room;
+      room = rooms[0];
+      $("me").textContent = user.name;
       $("login").classList.add("hidden");
       $("chat").classList.remove("hidden");
       $("btn").disabled = false;
+      drawRooms();
+      if (wanted !== room) switchRoom(wanted);
       $("text").focus();
     });
+  }
+
+  $("leave").onclick = () => location.reload();
+  $("theme").onclick = () => document.body.classList.toggle("light");
+  $("replybar").lastElementChild.onclick = () => setReply(null);
+  for (const emoji of ["😀", "😂", "😍", "😢", "😡", "👍", "❤️", "🔥"]) {
+    const btn = el("button", emoji);
+    btn.type = "button";
+    btn.onclick = () => { $("text").value += emoji; $("text").focus(); };
+    $("emojis").append(btn);
   }
 
   $("login").onsubmit = (e) => { e.preventDefault(); nick = $("nick").value; join(); };
@@ -83,7 +138,8 @@
     const text = $("text").value.trim();
     if (!text || !socket.connected || Date.now() - lastSent < 800) return;
     lastSent = Date.now();
-    socket.emit("message", text);
+    socket.emit("message", text, replyTo);
+    setReply(null);
     $("text").value = "";
   };
   $("text").oninput = () => {
@@ -91,15 +147,29 @@
   };
 
   socket.on("message", (m) => {
-    const box = el("div", "", "msg" + (m.id === socket.id ? " me" : ""));
+    const box = el("div", "", "msg" + (m.from === socket.id ? " me" : ""));
+    box.dataset.id = m.id;
     const name = el("b", m.name);
     name.style.color = m.color;
     const time = new Date(m.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    box.append(name, el("span", m.text), el("small", time));
+    box.append(name);
+    if (m.reply) box.append(el("span", m.reply.name + ": " + m.reply.text, "quote"));
+    box.append(el("span", m.text), el("small", time));
+    const actions = el("div", "", "actions");
+    const rep = el("button", "↩ Reply");
+    rep.onclick = () => { setReply(m); $("text").focus(); };
+    actions.append(rep);
+    if (m.from !== socket.id) {
+      const flag = el("button", "⚑ Report");
+      flag.onclick = () => { socket.emit("report", m.id); flag.textContent = "Reported"; flag.disabled = true; };
+      actions.append(flag);
+    }
+    box.append(actions);
     add(box);
   });
   socket.on("system", (t) => add(el("div", t, "system")));
-  socket.on("count", (n) => $("count").textContent = "🟢 " + n + " jon online");
+  socket.on("counts", (c) => { roomCounts = c; drawRooms(); });
+  socket.on("remove", (id) => document.querySelector(`[data-id="${id}"]`)?.remove());
   socket.on("typing", (name) => {
     $("typing").textContent = name + " likhche...";
     clearTimeout(typingTimer);
