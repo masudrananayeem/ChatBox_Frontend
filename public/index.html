@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Gopon Adda - Anonymous Chat</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #0f1220; color: #eef0f8; height: 100dvh; display: flex; justify-content: center; align-items: center; }
+  .hidden { display: none !important; }
+  input, button { font: inherit; border: 0; border-radius: 12px; padding: 12px 16px; }
+  input { background: #252a42; color: #fff; width: 100%; min-width: 0; }
+  button { background: #7c5cff; color: #fff; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .5; }
+  #login { background: #191d30; padding: 32px; border-radius: 20px; width: min(360px, 92vw); text-align: center; display: flex; flex-direction: column; gap: 14px; }
+  #login p, small { color: #969cb8; }
+  #chat { width: min(640px, 100%); height: min(760px, 100%); background: #191d30; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; }
+  header { padding: 14px 18px; border-bottom: 1px solid #2c3150; display: flex; justify-content: space-between; gap: 8px; }
+  #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { background: #252a42; padding: 8px 12px; border-radius: 14px; max-width: 80%; align-self: flex-start; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .msg.me { align-self: flex-end; background: #4a3aa7; }
+  .msg b { display: block; font-size: .8rem; }
+  .msg small { display: block; text-align: right; font-size: .7rem; }
+  .system { align-self: center; color: #969cb8; font-size: .8rem; }
+  #typing { height: 20px; padding: 0 18px; font-size: .8rem; color: #969cb8; }
+  form.send { display: flex; gap: 8px; padding: 12px; }
+</style>
+</head>
+<body>
+  <form id="login">
+    <h1>🎭 Gopon Adda</h1>
+    <p>Naam, email, password kichu lagbe na. Anonymous vabe adda daw.</p>
+    <input id="nick" maxlength="20" placeholder="Nickname (optional)" autocomplete="off">
+    <button>Chat e dhuko</button>
+    <small>Nijer phone number ba personal info share koro na.</small>
+  </form>
+
+  <main id="chat" class="hidden">
+    <header><span id="me"></span><small id="count"></small></header>
+    <div id="messages"></div>
+    <div id="typing"></div>
+    <form class="send">
+      <input id="text" maxlength="500" placeholder="Message likho..." autocomplete="off">
+      <button id="btn">Pathao</button>
+    </form>
+  </main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  const $ = (id) => document.getElementById(id);
+  let nick = null, typingTimer, lastTyping = 0, lastSent = 0;
+
+  function el(tag, text, cls) {
+    const e = document.createElement(tag);
+    e.textContent = text; // textContent use kora holo, tai HTML/script inject hobe na
+    if (cls) e.className = cls;
+    return e;
+  }
+  function add(node) {
+    const box = $("messages");
+    box.append(node);
+    while (box.children.length > 200) box.firstChild.remove();
+    box.scrollTop = box.scrollHeight;
+  }
+  function join() {
+    socket.emit("join", nick, (user) => {
+      nick = user.name;
+      $("me").textContent = "Tumi: " + user.name;
+      $("login").classList.add("hidden");
+      $("chat").classList.remove("hidden");
+      $("btn").disabled = false;
+      $("text").focus();
+    });
+  }
+
+  $("login").onsubmit = (e) => { e.preventDefault(); nick = $("nick").value; join(); };
+  socket.on("connect", () => { if (nick !== null) join(); }); // reconnect hole abar join
+  socket.on("disconnect", () => { $("btn").disabled = true; add(el("div", "Connection chole geche...", "system")); });
+
+  document.querySelector(".send").onsubmit = (e) => {
+    e.preventDefault();
+    const text = $("text").value.trim();
+    if (!text || !socket.connected || Date.now() - lastSent < 800) return;
+    lastSent = Date.now();
+    socket.emit("message", text);
+    $("text").value = "";
+  };
+  $("text").oninput = () => {
+    if (Date.now() - lastTyping > 1000) { lastTyping = Date.now(); socket.emit("typing"); }
+  };
+
+  socket.on("message", (m) => {
+    const box = el("div", "", "msg" + (m.id === socket.id ? " me" : ""));
+    const name = el("b", m.name);
+    name.style.color = m.color;
+    const time = new Date(m.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    box.append(name, el("span", m.text), el("small", time));
+    add(box);
+  });
+  socket.on("system", (t) => add(el("div", t, "system")));
+  socket.on("count", (n) => $("count").textContent = "🟢 " + n + " jon online");
+  socket.on("typing", (name) => {
+    $("typing").textContent = name + " likhche...";
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => $("typing").textContent = "", 1500);
+  });
+</script>
+</body>
+</html>
