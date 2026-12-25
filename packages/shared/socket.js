@@ -1,4 +1,4 @@
-// Plain WebSocket er upor choto wrapper: on, emit, disconnect ar auto reconnect
+// Plain WebSocket-এর ওপর ছোট wrapper: on, emit, disconnect আর auto reconnect
 export function connect(url, { token } = {}) {
   const handlers = {};
   const acks = new Map();

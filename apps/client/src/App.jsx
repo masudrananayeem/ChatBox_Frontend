@@ -80,7 +80,7 @@ export default function App() {
     const ban = () => {
       socket.disconnect();
       setMe(null);
-      setError("Admin tomake block koreche.");
+      setError("Admin আপনাকে block করেছে।");
     };
     socket.on("connect", () => {
       socket.emit("join", name, (res) => {
@@ -97,13 +97,13 @@ export default function App() {
           socket.emit("room", previous, (r) => enterRoom(r.room, r.history));
       });
     });
-    socket.on("connect_error", (err) => (err.message === "banned" ? ban() : setError("Server e connect hocche na, abar chesta kora hocche...")));
+    socket.on("connect_error", (err) => (err.message === "banned" ? ban() : setError("Server-এ connect হচ্ছে না, আবার চেষ্টা করা হচ্ছে...")));
     socket.on("disconnect", (reason) => {
       setOnline(false);
       // admin kick korle login screen e ferot
       if (reason === "kicked") {
         setMe(null);
-        setError("Tomake chat theke ber kore deya hoyeche.");
+        setError("আপনাকে chat থেকে বের করে দেওয়া হয়েছে।");
       }
     });
     socket.on("banned", ban);
@@ -117,10 +117,10 @@ export default function App() {
     socket.on("members", setMembers);
     socket.on("moved", ({ room: name, history }) => {
       enterRoom(name, history);
-      system(`Room ta bondho hoyeche, tumi ekhon ${name} e`);
+      system(`Room-টি বন্ধ হয়ে গেছে, আপনি এখন ${name} room-এ`);
     });
     socket.on("typing", (who) => {
-      setTyping(`${who} likhche...`);
+      setTyping(`${who} লিখছে...`);
       clearTimeout(timers.current.clear);
       timers.current.clear = setTimeout(() => setTyping(""), 1500);
     });
@@ -154,20 +154,20 @@ export default function App() {
         </header>
         <div className="hero">
           <div>
-            <h1>Naam chara moner kotha bolo</h1>
-            <p className="muted">Email, password, phone number kichui lagbe na. Dhuko ar adda shuru koro.</p>
+            <h1>নাম ছাড়াই মনের কথা বলুন</h1>
+            <p className="muted">Email, password বা phone number কিছুই লাগবে না। ঢুকুন আর আড্ডা শুরু করুন।</p>
             <ul className="features">
-              <li><b>🎭 Anonymous</b><span className="muted">Nickname dao ba random naam nao</span></li>
-              <li><b>🏠 Onek room</b><span className="muted">Pochonder topic e adda</span></li>
-              <li><b>🛡️ Moderation</b><span className="muted">Report ar admin control</span></li>
+              <li><b>🎭 Anonymous</b><span className="muted">Nickname দিন, অথবা random নাম নিন</span></li>
+              <li><b>🏠 অনেক Room</b><span className="muted">পছন্দের topic-এ আড্ডা</span></li>
+              <li><b>🛡️ Moderation</b><span className="muted">Report আর Admin control</span></li>
             </ul>
           </div>
           <form className="login" onSubmit={start}>
-            <h2>Chat e jog dao</h2>
+            <h2>Chat-এ যোগ দিন</h2>
             <input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={20} placeholder="Nickname (optional)" />
-            <button>Chat e dhuko</button>
+            <button>Chat-এ ঢুকুন</button>
             {error && <p className="error">{error}</p>}
-            <p className="muted">Nijer personal info share koro na. Gali ba harassment korle ban hote paro.</p>
+            <p className="muted">নিজের personal info share করবেন না। গালি বা harassment করলে ban হতে পারেন।</p>
           </form>
         </div>
       </div>
@@ -190,16 +190,16 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <h2>Ei room e ({members.length})</h2>
+        <h2>এই Room-এ ({members.length})</h2>
         <ul className="members">
           {members.map((u) => (
-            <li key={u.id}><i style={{ background: u.color }} />{u.name}{u.id === mine ? " (tumi)" : ""}</li>
+            <li key={u.id}><i style={{ background: u.color }} />{u.name}{u.id === mine ? " (আপনি)" : ""}</li>
           ))}
         </ul>
         <div className="me">
           <span>{me.name}</span>
           <button className="mini" title="Light / Dark" onClick={toggleTheme}>🌓</button>
-          <button className="mini" onClick={() => location.reload()}>Ber how</button>
+          <button className="mini" onClick={() => location.reload()}>বের হোন</button>
         </div>
       </aside>
       {drawer && <div className="shade" onClick={() => setDrawer(false)} />}
@@ -209,11 +209,11 @@ export default function App() {
           <button className="mini only-mobile" aria-label="Open menu" onClick={() => setDrawer(true)}>☰</button>
           <div>
             <b># {room}</b>
-            <small className={online ? "" : "error"}>{online ? `${members.length} jon online` : "Connection chole geche..."}</small>
+            <small className={online ? "" : "error"}>{online ? `${members.length} জন online` : "Connection চলে গেছে..."}</small>
           </div>
         </header>
         <div className="messages" ref={list} onScroll={onScroll}>
-          {!items.length && <p className="system">Ekhono kono message nei. Prothom message ta tumi dao!</p>}
+          {!items.length && <p className="system">এখনো কোনো message নেই। প্রথম message-টা আপনিই দিন!</p>}
           {items.map((m) =>
             m.system ? (
               <div key={m.id} className="system">{m.system}</div>
@@ -241,7 +241,7 @@ export default function App() {
             )
           )}
         </div>
-        {unread && <button className="jump" onClick={scrollDown}>↓ Notun message</button>}
+        {unread && <button className="jump" onClick={scrollDown}>↓ নতুন message</button>}
         <div className="typing">{typing}</div>
         {replyTo && (
           <div className="replybar">
@@ -256,7 +256,7 @@ export default function App() {
         )}
         <form className="send" onSubmit={send}>
           <button type="button" className="emoji" title="Emoji" onClick={() => setShowEmoji((v) => !v)}>😊</button>
-          <input value={text} onChange={(e) => type(e.target.value)} maxLength={500} placeholder="Type a message" />
+          <input value={text} onChange={(e) => type(e.target.value)} maxLength={500} placeholder="Message লিখুন..." />
           <button className="round" aria-label="Send" disabled={!online}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 20.5 22 12 3 3.5v6.6L15 12 3 13.9z" /></svg>
           </button>

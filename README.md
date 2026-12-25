@@ -5,18 +5,18 @@
 - `packages/shared` : common code, CSS, WebSocket wrapper
 
 ## Local
-Age backend chalu koro (http://localhost:8787), tarpor:
+আগে backend চালু করুন (http://localhost:8787), তারপর:
 
     npm install
     npm run dev
 
-## Cloudflare e deploy
-1. Backend age deploy koro (tar README dekho) ar link ta copy koro.
-2. `apps/client` ar `apps/admin` duitatei `.env.example` copy kore `.env.production` banao, backend er link boshao (sheshe `/` chara).
-3. Root folder theke:
+## Cloudflare-এ deploy
+1. আগে backend deploy করে link-টা copy করুন।
+2. `apps/client` আর `apps/admin` দুটোতেই `.env.example` copy করে `.env.production` বানান, backend-এর link বসান (শেষে `/` ছাড়া)।
+3. Root folder থেকে:
 
        npx wrangler login
        npm run deploy:client
        npm run deploy:admin
 
-4. Je duita link pabe seta backend er `wrangler.jsonc` er `ORIGINS` e boshiye backend abar deploy koro.
+4. পাওয়া link দুটো backend-এর `wrangler.jsonc`-এর `ORIGINS`-এ বসিয়ে backend আবার deploy করুন।

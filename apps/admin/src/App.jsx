@@ -37,7 +37,7 @@ export default function App() {
     socket.current = s;
     s.on("state", setState);
     s.on("connect_error", (e) =>
-      e.message === "unauthorized" ? logout("Abar login koro") : setError("Server e connect hocche na...")
+      e.message === "unauthorized" ? logout("আবার login করুন") : setError("Server-এ connect হচ্ছে না...")
     );
         return () => s.disconnect();
   }, [token]);
@@ -57,12 +57,12 @@ export default function App() {
       setPassword("");
       setToken(data.token);
     } catch {
-      setError("Backend cholche kina check koro");
+      setError("Backend চালু আছে কিনা check করুন");
     }
   }
 
   const act = (event, value) => socket.current.emit(event, value);
-  const ban = (id, name) => confirm(`${name} ke ban korbe?`) && act("ban", id);
+  const ban = (id, name) => confirm(`${name}-কে ban করবেন?`) && act("ban", id);
 
   if (!token)
     return (
@@ -93,7 +93,7 @@ export default function App() {
 
       <div className="card">
         <h2>Announcement</h2>
-        <AddForm placeholder="Sobai ke message pathao" button="Send" onAdd={(v) => act("announce", v)} />
+        <AddForm placeholder="সবাইকে message পাঠান" button="Send" onAdd={(v) => act("announce", v)} />
       </div>
 
       <nav className="tabs">
@@ -106,7 +106,7 @@ export default function App() {
         <div className="card messages">
           <h2>Messages</h2>
           <label className="muted">
-            <input type="checkbox" checked={onlyReported} onChange={(e) => setOnlyReported(e.target.checked)} /> Shudhu reported
+            <input type="checkbox" checked={onlyReported} onChange={(e) => setOnlyReported(e.target.checked)} /> শুধু reported
           </label>
           <ul className="scroll">
             {messages.map((m) => (
@@ -121,7 +121,7 @@ export default function App() {
                 </span>
               </li>
             ))}
-            {!messages.length && <li className="muted">Kono message nei</li>}
+            {!messages.length && <li className="muted">কোনো message নেই</li>}
           </ul>
         </div>
 
@@ -138,7 +138,7 @@ export default function App() {
                   </span>
                 </li>
               ))}
-              {!state.users.length && <li className="muted">Keu online nei</li>}
+              {!state.users.length && <li className="muted">কেউ online নেই</li>}
             </ul>
           </div>
 
@@ -147,12 +147,12 @@ export default function App() {
             <ul>
               {state.rooms.map((r) => (
                 <li key={r}>
-                  <div>{r} <span className="muted">{state.counts[r] || 0} jon</span></div>
-                  <button className="mini danger" disabled={state.rooms.length < 2} onClick={() => confirm(`${r} room delete korbe?`) && act("removeRoom", r)}>✕</button>
+                  <div>{r} <span className="muted">{state.counts[r] || 0} জন</span></div>
+                  <button className="mini danger" disabled={state.rooms.length < 2} onClick={() => confirm(`${r} room delete করবেন?`) && act("removeRoom", r)}>✕</button>
                 </li>
               ))}
             </ul>
-            <AddForm placeholder="Notun room" button="Add" onAdd={(v) => act("addRoom", v)} />
+            <AddForm placeholder="নতুন room" button="Add" onAdd={(v) => act("addRoom", v)} />
           </div>
 
           <div className="card settings">
@@ -162,7 +162,7 @@ export default function App() {
                 <button key={w} className="mini" onClick={() => act("removeWord", w)}>{w} ✕</button>
               ))}
             </div>
-            <AddForm placeholder="Notun shobdo" button="Add" onAdd={(v) => act("addWord", v)} />
+            <AddForm placeholder="নতুন শব্দ" button="Add" onAdd={(v) => act("addWord", v)} />
           </div>
 
           <div className="card users">
@@ -174,7 +174,7 @@ export default function App() {
                   <button className="mini" onClick={() => act("unban", b.hash)}>Unban</button>
                 </li>
               ))}
-              {!state.bans.length && <li className="muted">Keu banned nei</li>}
+              {!state.bans.length && <li className="muted">কেউ banned নেই</li>}
             </ul>
           </div>
         </div>
