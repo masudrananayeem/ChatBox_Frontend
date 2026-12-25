@@ -22,6 +22,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [state, setState] = useState(null);
   const [onlyReported, setOnlyReported] = useState(false);
+  const [tab, setTab] = useState("messages");
   const socket = useRef(null);
 
   function logout(message = "") {
@@ -97,8 +98,14 @@ export default function App() {
         <AddForm placeholder="Sobai ke message pathao" button="Send" onAdd={(v) => act("announce", v)} />
       </div>
 
-      <div className="grid">
-        <div className="card">
+      <nav className="tabs">
+        {[["messages", "Messages"], ["users", "Users"], ["settings", "Settings"]].map(([key, label]) => (
+          <button key={key} className={tab === key ? "" : "mini"} onClick={() => setTab(key)}>{label}</button>
+        ))}
+      </nav>
+
+      <div className={"grid show-" + tab}>
+        <div className="card messages">
           <h2>Messages</h2>
           <label className="muted">
             <input type="checkbox" checked={onlyReported} onChange={(e) => setOnlyReported(e.target.checked)} /> Shudhu reported
@@ -121,7 +128,7 @@ export default function App() {
         </div>
 
         <div className="side">
-          <div className="card">
+          <div className="card users">
             <h2>Online users</h2>
             <ul className="scroll short">
               {state.users.map((u) => (
@@ -137,7 +144,7 @@ export default function App() {
             </ul>
           </div>
 
-          <div className="card">
+          <div className="card settings">
             <h2>Rooms</h2>
             <ul>
               {state.rooms.map((r) => (
@@ -150,7 +157,7 @@ export default function App() {
             <AddForm placeholder="Notun room" button="Add" onAdd={(v) => act("addRoom", v)} />
           </div>
 
-          <div className="card">
+          <div className="card settings">
             <h2>Blocked words</h2>
             <div className="chips">
               {state.words.map((w) => (
@@ -160,7 +167,7 @@ export default function App() {
             <AddForm placeholder="Notun shobdo" button="Add" onAdd={(v) => act("addWord", v)} />
           </div>
 
-          <div className="card">
+          <div className="card users">
             <h2>Banned</h2>
             <ul>
               {state.bans.map((b) => (

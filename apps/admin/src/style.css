@@ -18,4 +18,19 @@ li > div { min-width: 0; }
 .danger { background: #b42318; color: #fff; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .row { margin-top: 8px; }
+.tabs { display: none; }
+@media (max-width: 800px) {
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 1; }
+  .tabs button { padding: 10px; }
+  .grid > .messages, .grid .side > .card { display: none; }
+  .grid.show-messages > .messages, .grid.show-users .users, .grid.show-settings .settings { display: block; }
+  .grid.show-messages .side { display: none; }
+  .scroll { max-height: none; }
+}
+@media (max-width: 480px) {
+  .page { padding: 10px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .messages li { flex-direction: column; align-items: stretch; }
+  .messages .actions { justify-content: flex-end; }
+}
 label input { width: auto; }
