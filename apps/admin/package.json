@@ -1,0 +1,7 @@
+{
+  "name": "admin",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "dependencies": { "@chatbox/shared": "*", "react": "^18.3.0", "react-dom": "^18.3.0", "socket.io-client": "^4.8.0" }
+}

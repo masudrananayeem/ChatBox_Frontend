@@ -1,0 +1,25 @@
+body { height: 100dvh; display: flex; justify-content: center; align-items: center; }
+#root { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+.chat { width: min(640px, 100%); height: min(760px, 100%); background: var(--card); display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px; background: var(--accent); color: #fff; }
+header span { display: flex; gap: 6px; align-items: center; }
+header .mini { background: #ffffff2b; color: #fff; }
+nav { display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+nav button { white-space: nowrap; }
+nav .on { background: var(--accent); color: #fff; }
+.messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.msg { align-self: flex-start; max-width: 80%; background: var(--soft); padding: 8px 12px; border-radius: 18px 18px 18px 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.msg.me { align-self: flex-end; background: var(--accent); color: #fff; border-radius: 18px 18px 4px 18px; }
+.msg b { display: block; font-size: .8rem; }
+.quote { display: block; border-left: 3px solid currentColor; padding-left: 8px; margin: 3px 0; font-size: .8rem; opacity: .75; }
+.msg footer { display: flex; gap: 10px; justify-content: flex-end; align-items: center; font-size: .72rem; opacity: .7; margin-top: 3px; }
+.msg footer button { background: none; color: inherit; padding: 0; font-weight: 400; }
+.system { align-self: center; color: var(--muted); font-size: .8rem; text-align: center; }
+.typing { min-height: 20px; padding: 0 18px; font-size: .8rem; color: var(--muted); }
+.replybar { display: flex; justify-content: space-between; gap: 8px; padding: 6px 14px; font-size: .8rem; }
+.replybar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.emojis { display: flex; gap: 4px; padding: 0 12px; overflow-x: auto; }
+.emojis button, .send .emoji { background: none; padding: 2px 6px; font-size: 1.4rem; }
+.send { display: flex; align-items: center; gap: 8px; padding: 12px; }
+.send input { border-radius: 24px; }
+.send .round { flex: none; width: 46px; height: 46px; padding: 0; border-radius: 50%; display: grid; place-items: center; }

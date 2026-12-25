@@ -1,0 +1,2 @@
+{ "name": "@chatbox/shared", "version": "1.0.0", "private": true, "type": "module",
+  "exports": { ".": "./index.js", "./base.css": "./base.css" } }

@@ -1,0 +1,12 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg: #0f1220; --card: #191d30; --soft: #252a42; --line: #2c3150; --text: #eef0f8; --muted: #a3a9c4; --accent: linear-gradient(135deg, #6d4aff, #4b6fd8); }
+:root.light { --bg: #e9ebf5; --card: #fff; --soft: #eef0f8; --line: #dfe2ef; --text: #161a2c; --muted: #555b75; }
+body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+input, button { font: inherit; border: 0; border-radius: 12px; padding: 11px 15px; color: inherit; }
+input { background: var(--soft); width: 100%; min-width: 0; }
+button { background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+button:disabled { opacity: .5; }
+.mini { padding: 4px 10px; font-size: .8rem; background: var(--soft); color: var(--text); border-radius: 8px; }
+.muted { color: var(--muted); font-size: .85rem; }
+.login { background: var(--card); padding: 32px; border-radius: 20px; width: min(360px, 92vw); margin: 15vh auto; text-align: center; display: flex; flex-direction: column; gap: 14px; }
+.error { color: #f97066; }
