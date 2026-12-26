@@ -2,6 +2,26 @@ import { useEffect, useRef, useState } from "react";
 import { API_URL, connect, formatTime } from "@chatbox/shared";
 
 const EMOJIS = ["😀", "😂", "😍", "😢", "😡", "👍", "❤️", "🔥"];
+const REACTIONS = ["👍", "❤️", "😂", "😮", "😢"];
+
+// audio file ছাড়াই ছোট একটা beep
+let audio;
+function beep() {
+  try {
+    audio ||= new AudioContext();
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    gain.gain.value = 0.05;
+    osc.frequency.value = 660;
+    osc.connect(gain).connect(audio.destination);
+    osc.start();
+    osc.stop(audio.currentTime + 0.12);
+  } catch {}
+}
+
+const savedSound = () => {
+  try { return localStorage.getItem("sound") !== "off"; } catch { return true; }
+};
 
 export default function App() {
   const [nick, setNick] = useState("");
@@ -19,6 +39,10 @@ export default function App() {
   const [members, setMembers] = useState([]);
   const [drawer, setDrawer] = useState(false);
   const [unread, setUnread] = useState(false);
+  const [sound, setSound] = useState(savedSound);
+  const [picker, setPicker] = useState(null);
+  const soundRef = useRef(sound);
+  const missed = useRef(0);
   const [reported, setReported] = useState([]);
   const socketRef = useRef(null);
   const timers = useRef({ typing: 0, sent: 0, clear: null });
@@ -40,6 +64,23 @@ export default function App() {
   };
 
   useEffect(() => () => socketRef.current?.disconnect(), []);
+
+  // tab-এ ফিরে এলে title আগের মতো
+  useEffect(() => {
+    const seen = () => {
+      if (document.hidden) return;
+      missed.current = 0;
+      document.title = "Chatbox";
+    };
+    document.addEventListener("visibilitychange", seen);
+    return () => document.removeEventListener("visibilitychange", seen);
+  }, []);
+
+  function toggleSound() {
+    soundRef.current = !sound;
+    setSound(!sound);
+    try { localStorage.setItem("sound", sound ? "off" : "on"); } catch {}
+  }
   // niche thakle auto scroll, upore porte thakle button dekhabe
   useEffect(() => {
     if (atBottom.current) scrollDown();
@@ -107,7 +148,15 @@ export default function App() {
       }
     });
     socket.on("banned", ban);
-    socket.on("message", add);
+    socket.on("message", (m) => {
+      add(m);
+      if (!document.hidden || m.from === socket.id) return;
+      document.title = `(${++missed.current}) Chatbox`;
+      if (soundRef.current) beep();
+    });
+    socket.on("reactions", ({ id, reactions }) =>
+      setItems((list) => list.map((m) => (m.id === id ? { ...m, reactions } : m)))
+    );
     socket.on("system", system);
     socket.on("remove", (id) => setItems((list) => list.filter((m) => m.id !== id)));
     socket.on("rooms", (r) => {
@@ -124,6 +173,11 @@ export default function App() {
       clearTimeout(timers.current.clear);
       timers.current.clear = setTimeout(() => setTyping(""), 1500);
     });
+  }
+
+  function react(id, emoji) {
+    socketRef.current.emit("react", { id, emoji });
+    setPicker(null);
   }
 
   function send(e) {
@@ -168,6 +222,7 @@ export default function App() {
             <button>Chat-এ ঢুকুন</button>
             {error && <p className="error">{error}</p>}
             <p className="muted">নিজের personal info share করবেন না। গালি বা harassment করলে ban হতে পারেন।</p>
+            <p className="muted">শেষ ৩০০টা message database-এ রাখা হয় এবং Admin দেখতে পারেন।</p>
           </form>
         </div>
       </div>
@@ -198,6 +253,7 @@ export default function App() {
         </ul>
         <div className="me">
           <span>{me.name}</span>
+          <button className="mini" title="Sound" aria-label="Sound" onClick={toggleSound}>{sound ? "🔔" : "🔕"}</button>
           <button className="mini" title="Light / Dark" onClick={toggleTheme}>🌓</button>
           <button className="mini" onClick={() => location.reload()}>বের হোন</button>
         </div>
@@ -222,8 +278,26 @@ export default function App() {
                 {m.from !== mine && <b style={{ color: m.color }}>{m.name}</b>}
                 {m.reply && <span className="quote">{m.reply.name}: {m.reply.text}</span>}
                 <span>{m.text}</span>
+                {Object.keys(m.reactions || {}).length > 0 && (
+                  <div className="reactions">
+                    {Object.entries(m.reactions).map(([emoji, ids]) => (
+                      <button key={emoji} className={ids.includes(mine) ? "on" : ""} onClick={() => react(m.id, emoji)}>
+                        {emoji} {ids.length}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {picker === m.id && (
+                  <div className="reactions">
+                    {REACTIONS.map((emoji) => <button key={emoji} onClick={() => react(m.id, emoji)}>{emoji}</button>)}
+                  </div>
+                )}
                 <footer>
+                  <button aria-label="React" onClick={() => setPicker(picker === m.id ? null : m.id)}>☺ React</button>
                   <button onClick={() => setReplyTo(m)}>↩ Reply</button>
+                  {m.from === mine && (
+                    <button onClick={() => confirm("Message-টা delete করবেন?") && socketRef.current.emit("unsend", m.id)}>🗑 Delete</button>
+                  )}
                   {m.from !== mine && (
                     <button
                       disabled={reported.includes(m.id)}

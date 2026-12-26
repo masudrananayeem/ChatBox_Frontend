@@ -33,6 +33,10 @@ nav .on { background: var(--accent); color: #fff; }
 .quote { display: block; border-left: 3px solid currentColor; padding-left: 8px; margin: 3px 0; font-size: .8rem; opacity: .75; }
 .msg footer { display: flex; gap: 10px; justify-content: flex-end; align-items: center; font-size: .72rem; opacity: .7; margin-top: 3px; }
 .msg footer button { background: none; color: inherit; padding: 2px 0; font-weight: 400; }
+.reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.reactions button { padding: 2px 8px; border-radius: 20px; background: #8884; color: inherit; font-size: .85rem; font-weight: 400; }
+.reactions button.on { outline: 2px solid #9b8afb; }
+.msg footer { flex-wrap: wrap; }
 .system { align-self: center; color: var(--muted); font-size: .8rem; text-align: center; }
 .jump { position: absolute; right: 16px; bottom: 100px; border-radius: 24px; }
 .typing { min-height: 20px; padding: 0 18px; font-size: .8rem; color: var(--muted); }
