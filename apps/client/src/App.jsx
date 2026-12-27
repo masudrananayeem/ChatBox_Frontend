@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { API_URL, connect, formatTime } from "@chatbox/shared";
+import Home from "./Home.jsx";
 
 const EMOJIS = ["😀", "😂", "😍", "😢", "😡", "👍", "❤️", "🔥"];
 const REACTIONS = ["👍", "❤️", "😂", "😮", "😢"];
@@ -109,8 +110,9 @@ export default function App() {
     try { localStorage.setItem("theme", light ? "light" : "dark"); } catch {}
   }
 
-  function start(e) {
+  function start(e, picked) {
     e.preventDefault();
+    roomRef.current = picked;
     setError("");
     socketRef.current?.disconnect();
     const socket = connect(`${API_URL}/ws`);
@@ -124,18 +126,14 @@ export default function App() {
       setError("Admin আপনাকে block করেছে।");
     };
     socket.on("connect", () => {
-      socket.emit("join", name, (res) => {
+      socket.emit("join", { name, room: roomRef.current }, (res) => {
         name = res.name;
         setMe({ name: res.name, id: socket.id });
         setRooms(res.rooms);
         setCounts(res.counts);
-        const previous = roomRef.current;
         enterRoom(res.room, res.history);
         setOnline(true);
         setError("");
-        // reconnect hole ager room e ferot
-        if (previous && previous !== res.room && res.rooms.includes(previous))
-          socket.emit("room", previous, (r) => enterRoom(r.room, r.history));
       });
     });
     socket.on("connect_error", (err) => (err.message === "banned" ? ban() : setError("Server-এ connect হচ্ছে না, আবার চেষ্টা করা হচ্ছে...")));
@@ -200,33 +198,7 @@ export default function App() {
   }
 
   if (!me)
-    return (
-      <div className="home">
-        <header className="top">
-          <b>💬 Chatbox</b>
-          <button className="mini" onClick={toggleTheme}>🌓 Theme</button>
-        </header>
-        <div className="hero">
-          <div>
-            <h1>নাম ছাড়াই মনের কথা বলুন</h1>
-            <p className="muted">Email, password বা phone number কিছুই লাগবে না। ঢুকুন আর আড্ডা শুরু করুন।</p>
-            <ul className="features">
-              <li><b>🎭 Anonymous</b><span className="muted">Nickname দিন, অথবা random নাম নিন</span></li>
-              <li><b>🏠 অনেক Room</b><span className="muted">পছন্দের topic-এ আড্ডা</span></li>
-              <li><b>🛡️ Moderation</b><span className="muted">Report আর Admin control</span></li>
-            </ul>
-          </div>
-          <form className="login" onSubmit={start}>
-            <h2>Chat-এ যোগ দিন</h2>
-            <input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={20} placeholder="Nickname (optional)" />
-            <button>Chat-এ ঢুকুন</button>
-            {error && <p className="error">{error}</p>}
-            <p className="muted">নিজের personal info share করবেন না। গালি বা harassment করলে ban হতে পারেন।</p>
-            <p className="muted">শেষ ৩০০টা message database-এ রাখা হয় এবং Admin দেখতে পারেন।</p>
-          </form>
-        </div>
-      </div>
-    );
+    return <Home nick={nick} setNick={setNick} onStart={start} error={error} onTheme={toggleTheme} />;
 
   const mine = socketRef.current.id;
 
