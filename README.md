@@ -10,10 +10,6 @@
     npm install
     npm run dev
 
-## Cloudflare-এ deploy
-1. আগে backend deploy করে link-টা copy করুন।
-2. `apps/client` আর `apps/admin` দুটোতেই `.env.example` copy করে `.env.production` বানান, backend-এর link বসান (শেষে `/` ছাড়া)।
-3. Root folder থেকে:
 
        npx wrangler login
        npm run deploy:client
